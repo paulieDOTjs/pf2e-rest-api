@@ -5,14 +5,15 @@ import { join } from 'path';
 @Injectable()
 export class FileManagerService {
   private logger = new Logger(FileManagerService.name);
-  constructor(private basePath: string) {
-    mkdirSync(this.sanitizePath(''), { recursive: true });
-  }
+  constructor(private basePath: string) {}
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   saveFile(path: string, data: any, options?: WriteFileOptions) {
-    const fileName = `${this.sanitizePath(path)}.json`;
+    const sanitized = this.sanitizePath(path);
+    const fileName = `${sanitized}.json`;
     this.logger.log(`Saving ${fileName}`);
+
+    mkdirSync(sanitized.split('/').slice(0, -1).join('/'), { recursive: true });
     writeFileSync(fileName, JSON.stringify(data), options);
   }
 
